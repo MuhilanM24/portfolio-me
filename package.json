@@ -13,5 +13,10 @@
   },
   "dependencies": {
     "firebase-admin": "14.6.0"
+  },
+  "overrides": {
+    "jwks-rsa": {
+      "jose": "5.10.0"
+    }
   }
 }
