@@ -1,0 +1,164 @@
+{
+  "profile": {
+    "name": "Muhilan M",
+    "badge": "Open to internships",
+    "intro": "I’m a second-year IT student who builds apps that run in the browser.",
+    "sub": "I’m looking for a software internship where I can work on real projects and learn from a team.",
+    "about": "I’m pursuing a B.Tech in Information Technology at RMK Engineering College. My favorite projects solve everyday problems, like sending a file between two phones without installing an app or uploading it to a server.",
+    "study": "B.Tech IT, 2025–2029",
+    "tools": "C++, Java, JavaScript",
+    "seeking": "an internship",
+    "footer": "Muhilan M · B.Tech IT, RMK Engineering College"
+  },
+  "projects": [
+    {
+      "title": "Connect Two Mobiles",
+      "description": "Browser-based file sharing between two phones. Pair with a QR code or a 6-digit code, then send files straight across.",
+      "longDescription": "I built Connect Two Mobiles to send a file from one phone to another without installing an app. Open the site on both phones, then scan the sender’s QR code or enter the six-digit code on the receiving phone.\n\nThe sender confirms the other device and chooses the files. The recipient can review the transfer before accepting it. Both phones show progress as the files move directly between browsers.",
+      "details": "WebRTC data channels carry the files. The server never stores them.\nNode.js, Express and Socket.IO handle pairing. Supabase handles authentication.\nThe client runs on Vercel.",
+      "tags": "WebRTC, Node.js, Express, Socket.IO, Supabase, Vercel",
+      "repoUrl": "https://github.com/MuhilanM24/connect-two-mobiles",
+      "url": "",
+      "illustration": true
+    },
+    {
+      "title": "Web Messager",
+      "description": "A browser-based chat app with a chat list, user profile and account setup pages.",
+      "longDescription": "Web Messager is a browser-based chat app. After signing in with Google and setting up a profile, you can find a friend by username or scan their QR code to send a request.\n\nOnce the other person accepts, you can open the conversation from your chat list, send messages and share photos. The notifications page lets you filter updates by messages, requests and calls.",
+      "details": "Firebase and a service worker deliver push notifications.\nI built the interface with HTML, CSS and JavaScript and deployed it on GitHub Pages.",
+      "tags": "HTML, JavaScript, Firebase, Service worker, GitHub Pages",
+      "repoUrl": "https://github.com/MuhilanM24/web-messager",
+      "url": "",
+      "illustration": false
+    }
+  ],
+  "skills": [
+    {
+      "title": "Languages",
+      "details": "C++, Java"
+    },
+    {
+      "title": "Web",
+      "details": "HTML, CSS, JavaScript, plus Node.js and Express from my projects"
+    },
+    {
+      "title": "Real-time and data",
+      "details": "WebRTC, Socket.IO, Firebase, Supabase"
+    },
+    {
+      "title": "Coursework",
+      "details": "Data Structures, Object-Oriented Programming"
+    },
+    {
+      "title": "Tools",
+      "details": "Git, GitHub, MS Office"
+    },
+    {
+      "title": "Working style",
+      "details": "Problem solving, teamwork, communication, time management, adaptability"
+    }
+  ],
+  "experience": [
+    {
+      "when": "Online internship",
+      "title": "Core Java, UpSkill Campus",
+      "details": "Covered OOP concepts, exception handling and collections, and built assigned mini-projects."
+    },
+    {
+      "when": "Online internship",
+      "title": "C++ Programming, CodSoft",
+      "details": "Worked on data structures and core language concepts through practical coding tasks."
+    },
+    {
+      "when": "2025–2029",
+      "title": "B.Tech Information Technology",
+      "details": "RMK Engineering College"
+    },
+    {
+      "when": "2025",
+      "title": "Higher Secondary (12th), 86.1%",
+      "details": "Vallalar Matriculation Higher Secondary School"
+    },
+    {
+      "when": "2023",
+      "title": "Secondary School (10th), 71.8%",
+      "details": "Vallalar Matriculation Higher Secondary School"
+    }
+  ],
+  "contact": {
+    "title": "Let’s work together",
+    "message": "I’m open to internships and student projects. The quickest way to reach me is email.",
+    "email": "muhilanm242008@gmail.com",
+    "link": "https://linkedin.com/in/muhilan-m"
+  },
+  "crop": {
+    "zoom": 100,
+    "x": 50,
+    "y": 28
+  },
+  "theme": {
+    "mode": "system",
+    "light": [
+      "#f9f8f4",
+      "#121f35",
+      "#1c50bc",
+      "#101f37"
+    ],
+    "dark": [
+      "#0c1525",
+      "#faf8f2",
+      "#8cb1ff",
+      "#0a1220"
+    ],
+    "heading": "editorial",
+    "body": "figtree",
+    "corners": "round",
+    "spacing": "roomy",
+    "motion": "full",
+    "track": true,
+    "shape": "soft",
+    "position": "right"
+  },
+  "layout": {
+    "order": [
+      "about",
+      "projects",
+      "skills",
+      "experience"
+    ],
+    "hidden": [],
+    "ribbon": true,
+    "social": true,
+    "badge": true,
+    "phone": true,
+    "numbers": true
+  },
+  "labels": {
+    "title": "Student developer",
+    "about": "About",
+    "projects": "Projects",
+    "skills": "Skills",
+    "experience": "Experience",
+    "education": "and education",
+    "primary": "See my projects",
+    "contactButton": "Contact me",
+    "scroll": "Scroll to explore",
+    "studyLabel": "Studying",
+    "toolsLabel": "I use",
+    "seekingLabel": "Looking for",
+    "projectLink": "View project",
+    "pairTitle": "Pair with me",
+    "formTitle": "Contact me",
+    "submit": "Send message",
+    "back": "Back to top",
+    "fullName": "Full name",
+    "emailName": "Email address",
+    "phoneName": "WhatsApp / phone",
+    "messageName": "Message",
+    "nameHint": "John Doe",
+    "emailHint": "john@example.com",
+    "phoneHint": "+91 98765 43210",
+    "messageHint": "Share a role, project idea, or collaboration opportunity…"
+  },
+  "photo": ""
+}

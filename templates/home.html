@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/monogram.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{name}} — {{label_title}}</title>
+<meta name="description" content="Portfolio of {{name}}. {{intro}}">
+<link rel="preload" href="/assets/instrument.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/custom.css">
+<link rel="stylesheet" href="/assets/projects.css">
+<style nonce="{{nonce}}">{{css}}</style>
+<script src="/assets/shared.js" defer></script>
+<script src="/assets/login.js" defer></script>
+<script src="/assets/scroll.js" defer></script>
+<script src="/assets/site.js" defer></script>
+<script type="module" src="/assets/projects.js"></script>
+</head>
+<body class="portfolio" {{options}}>
+<header class="top">
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="wrap">
+    <a class="mark" href="#top">
+      <svg width="42" height="34" viewBox="0 0 42 34" fill="currentColor" aria-hidden="true">
+        <path d="M0 31 7 3h7l4 15L28 3h7l-7 28h-7l3.4-13.4-8.6 12.1-3.9-12.8L8 31Z"/>
+        <path d="M32 31 38.5 5 42 16l-3.6 15Z"/>
+      </svg><span>{{name}}</span>
+    </a>
+    <nav id="menu" aria-label="Sections">
+      {{navigation}}
+    </nav>
+    <div class="tools">
+      <a class="btn header-contact" href="#contact">{{label_contactButton}} <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5H19V19"/></svg></a>
+      <!-- if menu --><button id="toggle" aria-controls="menu" aria-expanded="false" aria-label="Open menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg>
+      </button><!-- endif -->
+    </div>
+  </div>
+</header>
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <!-- if badge --><div class="availability">{{badge}}</div><!-- endif -->
+        <h1>{{headline}}</h1>
+        <p class="lede">{{intro}}</p>
+        <p class="sub">{{sub}}</p>
+        <div class="btns">
+          <!-- if projects --><a class="btn fill" href="#projects">{{label_primary}} <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a><!-- endif -->
+          <a class="btn" href="#contact">{{label_contactButton}} <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5H19V19"/></svg></a>
+        </div>
+      </div>
+      <!-- if portrait --><div class="stage">
+        <div class="portrait">
+          <div class="tilt" id="tilt">
+            <img src="{{photo}}" alt="Portrait of {{name}}" width="733" height="938" draggable="false" fetchpriority="high">
+          </div>
+        </div>
+      </div><!-- endif -->
+      <a class="scroll" href="#{{first}}"><span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></span>{{label_scroll}}</a>
+      <!-- if social --><div class="social">
+        <a href="mailto:{{email}}" aria-label="Email {{name}}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
+        <a href="{{link}}" rel="noopener noreferrer" target="_blank">{{network}}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></a>
+      </div><!-- endif -->
+    </div>
+  </div>
+<!-- block about -->
+<section class="about" id="about"><div class="wrap">
+  <div class="chapter">
+    <span class="number" aria-hidden="true">{{number}}</span>
+    <h2><span>{{label_about}}</span></h2>
+  </div>
+  <div class="bio"><p>{{about}}</p>
+  <div class="facts"><span><b>{{label_studyLabel}}</b> {{study}}</span><span><b>{{label_toolsLabel}}</b> {{tools}}</span><span><b>{{label_seekingLabel}}</b> {{seeking}}</span></div></div>
+</div></section>
+<!-- end -->
+<!-- block ribbon -->
+<div class="ribbon" aria-hidden="true"><div class="ribbon-track">{{ribbon}}</div></div>
+<!-- end -->
+<!-- block projects -->
+<section id="projects"><div class="wrap">
+  <div class="chapter">
+    <span class="number" aria-hidden="true">{{number}}</span>
+    <h2><span>{{label_projects}}</span></h2>
+  </div>
+  {{projects}}
+</div></section>
+<!-- end -->
+<!-- block skills -->
+<section id="skills"><div class="wrap">
+  <div class="chapter">
+    <span class="number" aria-hidden="true">{{number}}</span>
+    <h2><span>{{label_skills}}</span></h2>
+  </div>
+  <dl class="skills">{{skills}}</dl>
+</div></section>
+<!-- end -->
+<!-- block experience -->
+<section id="experience"><div class="wrap">
+  <div class="chapter">
+    <span class="number" aria-hidden="true">{{number}}</span>
+    <h2><span>{{label_experience}} <em>{{label_education}}</em></span></h2>
+  </div>
+  <div class="rows">{{experience}}</div>
+</div></section>
+<!-- end -->
+<!-- sections -->
+<section class="contact" id="contact"><div class="wrap">
+  <div class="contact-intro">
+    <div class="chapter">
+      <span class="number" aria-hidden="true">{{contactNumber}}</span>
+      <h2><span>{{title}}</span></h2>
+    </div>
+    <p>{{message}}</p>
+    <div class="pair-box" id="pair" role="region" aria-labelledby="pair-title">
+      <div class="pair-heading">
+        <div class="lock"><svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg></div>
+        <h3 id="pair-title">{{label_pairTitle}}</h3>
+      </div>
+      <form id="pair-form" method="post" autocomplete="off">
+        <div class="digits" role="group" aria-label="Six-digit passcode">
+          <input aria-label="Passcode digit 1" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]" placeholder="•" required>
+          <input aria-label="Passcode digit 2" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]" placeholder="•" required>
+          <input aria-label="Passcode digit 3" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]" placeholder="•" required>
+          <input aria-label="Passcode digit 4" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]" placeholder="•" required>
+          <input aria-label="Passcode digit 5" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]" placeholder="•" required>
+          <input aria-label="Passcode digit 6" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]" placeholder="•" required>
+        </div>
+        <button class="btn shuffle" type="button" aria-label="Show contact details and random digits" aria-controls="pair-links" aria-expanded="false" title="Show contact details">
+            <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5m-5 4a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/></svg>
+        </button>
+        <p id="pair-note" class="cnote" role="status"></p>
+      </form>
+      <ul id="pair-links" aria-label="Contact details" hidden>
+        <li><a href="mailto:{{email}}">{{email}} <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5H19V19"/></svg></a></li>
+        <li><a href="{{link}}" target="_blank" rel="noopener noreferrer">{{linkLabel}} <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5H19V19"/></svg></a></li>
+      </ul>
+    </div>
+  </div>
+  <form class="cform" id="cform" method="post">
+    <h3>{{label_formTitle}}</h3>
+    <label for="cf-name">{{label_fullName}} *</label>
+    <input id="cf-name" maxlength="120" name="name" type="text" placeholder="{{label_nameHint}}" autocomplete="name" required>
+    <label for="cf-email">{{label_emailName}} *</label>
+    <input id="cf-email" name="email" type="email" placeholder="{{label_emailHint}}" autocomplete="email" required>
+    <!-- if phone --><label for="cf-phone">{{label_phoneName}}</label>
+    <input id="cf-phone" name="phone" type="tel" placeholder="{{label_phoneHint}}" autocomplete="tel"><!-- endif -->
+    <label for="cf-msg">{{label_messageName}} *</label>
+    <textarea id="cf-msg" maxlength="6000" name="message" rows="5" placeholder="{{label_messageHint}}" required></textarea>
+    <button class="btn fill" type="submit">{{label_submit}} <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5H19V19"/></svg></button>
+    <p class="cnote" id="cnote" role="status"></p>
+  </form>
+</div></section>
+</main>
+<footer><div class="wrap"><span>{{footer}}</span><a href="#top">{{label_back}} ↑</a></div></footer>
+{{dialogs}}
+</body>
+</html>

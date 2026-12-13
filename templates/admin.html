@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/monogram.svg" type="image/svg+xml">
+<title>Portfolio editor</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/editor.css">
+<script src="/assets/shared.js" defer></script>
+<script type="module" id="studio" nonce="{{nonce}}" src="/assets/editor.js"></script>
+</head>
+<body class="admin">
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><img src="/assets/monogram.svg" width="33" height="33" alt=""><h1>Portfolio editor</h1></div>
+    <div class="tools">
+      <a href="/" target="_blank" rel="noopener">View site <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none"><path d="M5 19 19 5M5 5H19V19"/></svg></a>
+      <span id="account"></span>
+      <button id="logout" class="btn">Sign out</button>
+    </div>
+  </div>
+  <div class="strip"><div class="wrap" id="switcher" role="navigation" aria-label="Edit sections"></div></div>
+</header>
+<main class="wrap edit-body">
+  <form id="editor" method="post">
+    <div class="card-title"><h2 id="heading">Theme</h2><button class="btn" type="button" id="add" hidden></button><button id="reset" type="button" hidden>Reset theme</button></div>
+    <p id="description"></p>
+    <div id="entries"></div>
+  </form>
+  <aside class="preview" id="preview" aria-label="Portfolio preview">
+    <div class="preview-head">
+      <h2>Live preview</h2>
+      <select id="destination" aria-label="Preview section"></select>
+      <div class="device">
+        <button type="button" id="desktop" title="Desktop" aria-label="Desktop preview" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg></button>
+        <button type="button" id="mobile" title="Phone" aria-label="Phone preview" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
+      </div>
+    </div>
+    <div class="board" id="board">
+      <div class="screen" id="screen">
+        <iframe title="Draft portfolio" id="sample" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+    <p class="preview-note" id="preview-note" role="status">Scroll inside the preview to review your draft.</p>
+  </aside>
+</main>
+<div class="save-bar"><div class="wrap">
+  <p id="save-note" role="status">Loading…</p>
+  <div class="tools">
+    <button id="preview-toggle" class="btn" aria-expanded="false" aria-controls="preview">Preview</button>
+    <button id="discard" class="btn" disabled>Discard</button>
+    <button class="btn fill" id="save" form="editor" disabled>Save changes</button>
+  </div>
+</div></div>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2><p id="confirm-text"></p>
+    <div class="tools">
+      <button class="btn" value="no" autofocus>Cancel</button>
+      <button class="btn fill" id="yes" value="yes"></button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

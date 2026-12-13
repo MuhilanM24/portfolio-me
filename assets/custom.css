@@ -1,0 +1,92 @@
+/* The same scoped design rules are used for the preview and the saved page. */
+body.portfolio{font-family:var(--body)}
+.portfolio[data-body=bricolage]{--body:"Bricolage Grotesque",sans-serif}
+.portfolio[data-body=system]{--body:system-ui,sans-serif}
+.portfolio[data-heading=modern]{--serif:"Bricolage Grotesque",sans-serif}
+.portfolio[data-heading=clean]{--serif:"Figtree",sans-serif}
+.portfolio:not([data-heading=editorial]) :is(.mark,h1,h1 em,.chapter h2,.chapter h2 em,article h3,.pair-heading h3,.cform h3){
+  font-weight:600;letter-spacing:-.05em
+}
+.portfolio:not([data-heading=editorial]) .mark{font-size:23px}
+.portfolio:not([data-heading=editorial]) .hero h1{font-size:min(8vw,114px);margin-block:.19em .28em}
+.portfolio:not([data-heading=editorial]) .chapter h2{font-size:min(5vw,78px)}
+.portfolio:not([data-heading=editorial]) #experience h2{font-size:min(3.85vw,56px)}
+.portfolio:not([data-heading=editorial]) #projects article h3{font-size:clamp(30px,3.2vw,48px)}
+.portfolio:not([data-heading=editorial]) .bio p{font-size:clamp(24px,2.5vw,36px);line-height:1.33}
+.portfolio:not([data-heading=editorial]) .pair-heading h3{font-size:clamp(23px,2vw,31px)}
+.portfolio:not([data-heading=editorial]) .cform h3{font-size:32px}
+.portfolio .contact,.portfolio footer,.portfolio .ribbon{background:var(--dark)}
+.portfolio .cform{background:var(--form)}
+.portfolio .ribbon-track span::after{background:var(--bright)}
+.portfolio .contact .chapter .number,.portfolio .contact-intro li a:hover{color:var(--bright)}
+.portfolio .pair-box{--cobalt:var(--bright);--tint:color-mix(in srgb,var(--bright) 18%,transparent)}
+.portfolio #pair-form .shuffle:hover{background:color-mix(in srgb,var(--bright),white)}
+.portfolio .digits input:placeholder-shown:not(:focus)::placeholder{color:var(--bright)}
+.portfolio .digits:has(input:not(:placeholder-shown)) input::placeholder{color:transparent!important}
+.portfolio .btn.fill{box-shadow:0 9px 22px -11px color-mix(in srgb,var(--cobalt) 45%,transparent)}
+.portfolio .btn.fill:hover{box-shadow:0 14px 24px -10px color-mix(in srgb,var(--cobalt) 55%,transparent)}
+.portfolio #projects article.feature{
+  background:radial-gradient(ellipse at 85% 35%,color-mix(in srgb,var(--feature) 89%,white),var(--feature) 45%,color-mix(in srgb,var(--feature) 39%,var(--dark)) 91%)
+}
+.portfolio .feature .phone{background:linear-gradient(145deg,#ffffff44,transparent 48%,#0003);box-shadow:0 20px 35px -10px #0005,inset 0 0 0 5px #ffffff18,inset 0 1px 4px #fff8}
+.portfolio .feature .phone:before{background:var(--dark);box-shadow:0 1px #ffffff55}
+.portfolio .hero .intro,.portfolio .chapter,.portfolio .contact .wrap>*{min-width:0}
+.portfolio .mark{min-width:0;line-height:1.1}
+.portfolio .mark span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.portfolio .tools{flex:none}
+.portfolio .tools .btn{max-width:26vw}
+.portfolio .header-contact svg{flex:none}
+.portfolio .btns .btn{max-width:100%}
+.portfolio .top nav a{text-align:center;line-height:1.25}
+.portfolio .top nav{min-width:0}
+.portfolio .top .wrap{gap:16px}
+.portfolio .btns a[href="#contact"]:only-child{background:var(--cobalt);color:var(--on-cobalt)}
+.portfolio[data-position=hidden] .hero .wrap{grid-template-columns:100%}
+.portfolio[data-position=hidden] .hero .intro,.portfolio[data-position=hidden] .hero .intro p{text-align:center;margin-inline:auto}
+.portfolio[data-position=hidden] :is(.availability,.btns){justify-content:center}
+@media(min-width:801px){
+  .portfolio[data-position=left] .hero .wrap{grid-template-columns:35% 56%}
+  .portfolio[data-position=left] .stage{order:-1;justify-self:start}
+}
+.portfolio[data-shape=square] .tilt{border-radius:0}
+.portfolio[data-shape=circle] .tilt{border-radius:50%}
+.portfolio[data-numbers=false] .chapter .number{display:none}
+.portfolio[data-corners=soft] :is(.btn:not(.shuffle),.tags li){border-radius:10px}
+.portfolio[data-corners=square] :is(.btn,.tags li,.cform,.pair-box,.lock,input,textarea),
+.portfolio[data-corners=square] #projects article{border-radius:2px}
+.portfolio[data-spacing=compact] section{padding-block:clamp(40px,5vw,84px)}
+.portfolio[data-spacing=compact] .hero .wrap{min-height:0;padding-block:48px 104px}
+.portfolio[data-spacing=compact] #projects article{padding:clamp(18px,2.8vw,38px)}
+.portfolio[data-spacing=compact] :is(dl.skills,.rows)>div{padding-block:17px}
+.portfolio[data-spacing=compact] .rows>div::after{top:25px}
+.portfolio[data-motion=gentle] :is(.cform,.chapter.enter h2 span,.pair-box,.tags.enter li){animation-name:arrive}
+.portfolio[data-motion=off] *, .portfolio[data-motion=off] *::before,.portfolio[data-motion=off] *::after,
+.portfolio[data-preview=true] *, .portfolio[data-preview=true] *::before,.portfolio[data-preview=true] *::after{animation:none!important;transition:none!important}
+html:has(.portfolio:is([data-motion=off],[data-preview=true])){scroll-behavior:auto}
+.portfolio[data-preview=true] .contact-intro{position:static}
+.portfolio[data-preview=true] :is(a,form,button){pointer-events:none}
+.portfolio .tilt{overflow:hidden}
+.portfolio .hero .portrait img{
+  aspect-ratio:733/938;object-fit:cover;object-position:var(--crop-focus);
+  transform:scale(var(--photo-zoom));transform-origin:var(--crop-focus);border-radius:0
+}
+.portfolio[data-shape=circle] .hero .portrait img{aspect-ratio:1}
+@media(min-width:801px){
+  .portfolio .hero .stage{max-width:min(398px,53svh)}
+  .portfolio[data-shape=circle] .hero .stage{max-width:min(398px,68svh)}
+}
+@media(max-width:800px){
+  .portfolio:not([data-heading=editorial]) .mark{font-size:18px}
+  .portfolio:not([data-heading=editorial]) .hero h1{font-size:min(13.9vw,90px)}
+  .portfolio:not([data-heading=editorial]) :is(.chapter h2,#experience h2){font-size:clamp(36px,9vw,62px)}
+  .portfolio .top .wrap{gap:6px}
+  .portfolio .hero .stage{max-width:min(58vw,290px,35svh)}
+  .portfolio .tools .btn{max-width:38vw;text-align:center;line-height:1.1}
+  .portfolio .top nav a{text-align:left}
+  .portfolio[data-spacing=compact] .hero .wrap{padding-block:20px 36px}
+}
+@media(max-width:365px){
+  .portfolio .tools .btn{padding-inline:8px;max-width:39vw}
+}
+@media(max-width:600px){.portfolio .hero .stage{max-width:min(58vw,27svh)}}
+@media(max-width:600px) and (max-height:720px){.portfolio .hero .stage{max-width:min(54vw,25svh)}}

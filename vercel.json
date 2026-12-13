@@ -1,0 +1,64 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node build-portfolio.mjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/portfolio.js": {
+      "includeFiles": "{templates/**,initial.json}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/published",
+      "destination": "/api/portfolio?route=published"
+    },
+    {
+      "source": "/login",
+      "destination": "/api/portfolio?route=signin"
+    },
+    {
+      "source": "/admin",
+      "destination": "/api/portfolio?route=editor"
+    },
+    {
+      "source": "/api/pair",
+      "destination": "/api/portfolio?route=pair"
+    },
+    {
+      "source": "/api/login",
+      "destination": "/api/portfolio?route=login"
+    },
+    {
+      "source": "/api/content",
+      "destination": "/api/portfolio?route=content"
+    },
+    {
+      "source": "/api/config",
+      "destination": "/api/portfolio?route=config"
+    },
+    {
+      "source": "/api/logout",
+      "destination": "/api/portfolio?route=logout"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    }
+  ]
+}

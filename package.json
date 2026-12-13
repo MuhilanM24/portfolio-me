@@ -1,0 +1,17 @@
+{
+  "name": "muhilan-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "build": "node build-portfolio.mjs",
+    "start": "node local-preview.mjs",
+    "test": "node --test portfolio.test.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "14.6.0"
+  }
+}

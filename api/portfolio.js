@@ -1,0 +1,186 @@
+// Vercel entry point. The local SQLite server is never loaded here.
+import {readFileSync} from 'node:fs';
+import {createHash, randomBytes, timingSafeEqual} from 'node:crypto';
+import {renderHome,validate} from '../assets/render.js';
+
+// Explicit module-relative paths let Vercel trace each file in the function.
+const template=readFileSync(new URL('../templates/home.html',import.meta.url),'utf8');
+const card=readFileSync(new URL('../templates/login-card.html',import.meta.url),'utf8');
+const signIn=readFileSync(new URL('../templates/login.html',import.meta.url),'utf8').replace('{{loginCard}}',card);
+const editor=readFileSync(new URL('../templates/admin.html',import.meta.url),'utf8');
+const seed=validate(JSON.parse(readFileSync(new URL('../initial.json',import.meta.url),'utf8')));
+const value=name=>process.env[name]?.trim()||'';
+const allowed=new Set(value('ADMIN_EMAILS').toLowerCase().split(',').map(e=>e.trim()).filter(Boolean));
+const pin=value('ADMIN_PIN');
+const digest=s=>createHash('sha256').update(s).digest('hex');
+const minutes=n=>60000*n;
+function fail(status,message){throw Object.assign(new Error(message),{status});}
+async function connect(){
+  const apiKey=value('FIREBASE_API_KEY'),appId=value('FIREBASE_APP_ID');
+  if(!apiKey||!appId||!value('FIREBASE_SERVICE_ACCOUNT_JSON')||!/^\d{6}$/.test(pin)||!allowed.size||allowed.size>3)return null;
+  if(value('FIREBASE_AUTH_EMULATOR_HOST')||value('FIRESTORE_EMULATOR_HOST'))return null;
+  try{
+    const account=JSON.parse(value('FIREBASE_SERVICE_ACCOUNT_JSON'));
+    const projectId=account.project_id;
+    if(!/^[a-z][a-z0-9-]{4,29}$/.test(projectId||''))return null;
+    const [{initializeApp,cert,getApps},{getAuth},{getFirestore}]=await Promise.all([
+      import('firebase-admin/app'),import('firebase-admin/auth'),import('firebase-admin/firestore')
+    ]);
+    const app=getApps().find(a=>a.name==='portfolio')||initializeApp({credential:cert(account),projectId},'portfolio');
+    return {db:getFirestore(app),auth:getAuth(app),config:{projectId,appId,apiKey,authDomain:projectId+'.firebaseapp.com'}};
+  }catch(e){console.error('Check Firebase configuration or SDK installation.',e.code||e.name);return null;}
+}
+let connection;
+const routeMap=new Map([['/api/published','published'],['/login','signin'],['/admin','editor'],
+  ...['config','pair','content','login','logout'].map(name=>['/api/'+name,name])]);
+const toData=snap=>snap.exists?{revision:snap.get('revision'),content:validate(JSON.parse(snap.get('content')))}:{revision:1,content:seed};
+const cookie=(token,age)=>'__Host-portfolio='+token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
+async function limit(db,key,count){
+  const ref=db.collection('portfolioAttempts').doc(digest(key));
+  await db.runTransaction(async tx=>{
+    const current=(await tx.get(ref)).data(),now=Date.now();
+    const active=current&&current.expires>now;
+    if(active&&current.count>=count)fail(429,'Too many attempts. Try again in five minutes.');
+    tx.set(ref,{expires:active?current.expires:now+minutes(5),count:active?current.count+1:1});
+  });
+}
+async function handle(request){
+    const url=new URL(request.url),route=routeMap.get(url.pathname)||
+      (url.pathname==='/api/portfolio'?url.searchParams.get('route'):null);
+    const nonce=randomBytes(18).toString('base64');
+    const headers=new Headers({
+      'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
+      'Referrer-Policy':'strict-origin-when-cross-origin','Cross-Origin-Opener-Policy':'same-origin-allow-popups',
+      'Content-Security-Policy':[
+        "default-src 'self'","base-uri 'none'","object-src 'none'","frame-ancestors 'self'","form-action 'self'",
+        "style-src 'self' 'nonce-"+nonce+"'","script-src 'self' https://www.gstatic.com https://apis.google.com",
+        "connect-src 'self' https://api.web3forms.com https://*.googleapis.com https://*.firebaseapp.com https://www.gstatic.com",
+        "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com","img-src 'self' data: https://*.googleusercontent.com https://www.gstatic.com"
+      ].join('; ')
+    });
+    const json=(obj,status=200)=>Response.json(obj,{status,headers});
+    const html=text=>{headers.set('Content-Type','text/html; charset=utf-8');return new Response(request.method==='HEAD'?null:text,{headers});};
+    const redirect=target=>{headers.set('Location',target);return new Response(null,{status:303,headers});};
+    const readOnly=request.method==='GET'||request.method==='HEAD';
+    try{
+      const service=await (connection??=connect());
+      const db=service?.db,contentRef=db?.doc('portfolio/site');
+      if(route==='published'&&readOnly){
+        if(!db)return new Response(null,{status:204,headers});
+        const snapshot=await contentRef.get();
+        if(!snapshot.exists)return new Response(null,{status:204,headers});
+        return html(renderHome(template,toData(snapshot).content,nonce));
+      }
+      if(!service){
+        if(readOnly&&['signin','editor'].includes(route))return redirect('/#pair');
+        return json({error:'The site owner needs to configure admin sign-in on Vercel.'},503);
+      }
+      const token=request.headers.get('cookie')?.match(/(?:^|;\s*)__Host-portfolio=([a-f0-9]{64})(?:;|$)/)?.[1];
+      const sessionRef=token?db.collection('portfolioSessions').doc(digest(token)):null;
+      const record=sessionRef?(await sessionRef.get()).data():null;
+      const session=record&&record.expires.toMillis()>Date.now()&&record.host===url.host?record:null;
+      const admin=session&&allowed.has(session.email);
+      const issue=async(email,seconds)=>{
+        const raw=randomBytes(32).toString('hex');
+        const next=db.collection('portfolioSessions').doc(digest(raw));
+        await db.runTransaction(async tx=>{
+          if(email){
+            const old=(await tx.get(sessionRef)).data();
+            if(!old||old.email||old.expires.toMillis()<=Date.now())fail(401,'Pair again to sign in.');
+          }
+          if(sessionRef)tx.delete(sessionRef);
+          tx.set(next,{email,host:url.host,expires:new Date(Date.now()+seconds*1000)});
+        });
+        headers.set('Set-Cookie',cookie(raw,seconds));
+      };
+      if(readOnly){
+        if(route==='signin')return admin?redirect('/admin'):session?html(signIn):redirect('/#pair');
+        if(route==='editor')return admin?html(editor.replace('{{nonce}}',nonce)):redirect(session?'/login':'/#pair');
+        if(route==='config'&&session)return json({config:service.config});
+        if(route==='content'&&admin)return json({...toData(await contentRef.get()),email:session.email,template});
+        fail(401,'Sign in to continue.');
+      }
+      if(request.method!=='POST')fail(405,'Method not allowed.');
+      const site=request.headers.get('sec-fetch-site');
+      if((site&&site!=='same-origin')||request.headers.get('x-portfolio-request')!=='1'||
+         request.headers.get('content-type')?.split(';')[0]!=='application/json')fail(403,'Reload the portfolio and try again.');
+      const raw=await request.text();
+      if(Buffer.byteLength(raw)>(route==='content'&&admin?3000000:16384))fail(413,'Request too large.');
+      let input;
+      try{input=JSON.parse(raw);}catch{fail(400,'Invalid request.');}
+      if(!input||typeof input!=='object')fail(400,'Invalid request.');
+      if(route==='logout'){
+        if(sessionRef)await sessionRef.delete();
+        headers.set('Set-Cookie',cookie('',0));return json({ok:true});
+      }
+      if(route==='pair'){
+        if(typeof input.code!=='string'||!/^\d{6}$/.test(input.code))fail(400,'Enter six digits.');
+        await limit(db,'all-pairing',100);
+        await limit(db,'pair:'+ (request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for')||'unknown'),10);
+        if(!timingSafeEqual(Buffer.from(input.code),Buffer.from(pin)))fail(403,'Incorrect passcode. Please try again.');
+        if(admin)return json({next:'/admin'});
+        await issue(null,600);
+        return json({next:'/login',loginCard:card,configured:true});
+      }
+      if(route==='login'){
+        if(!session||session.email)fail(401,'Pair again to sign in.');
+        await limit(db,'auth:'+token,8);
+        let claims;
+        try{claims=await service.auth.verifyIdToken(input.token);}catch{fail(403,'Google sign-in could not be verified.');}
+        const email=claims.email?.toLowerCase(),now=Math.floor(Date.now()/1000);
+        if(!claims.email_verified||claims.firebase?.sign_in_provider!=='google.com'||!allowed.has(email)||
+          !Number.isInteger(claims.auth_time)||claims.auth_time<now-600||claims.auth_time>now+60)fail(403,'Use an approved Google account.');
+        await issue(email,3600);
+        return json({next:'/admin'});
+      }
+      if(route==='content'){
+        if(!admin)fail(401,'Sign in again to save changes.');
+        let content;
+        try{content=validate(input.content);}catch(e){fail(422,e.message);}
+        const text=JSON.stringify(content);
+        if(Buffer.byteLength(text)>990000)fail(413,'Use a smaller portrait or shorten the content.');
+        const revision=await db.runTransaction(async tx=>{
+          const current=await tx.get(contentRef);
+          const rev=current.exists?current.get('revision'):1;
+          if(input.revision!==rev)fail(409,'The portfolio changed. Export your draft and refresh.');
+          tx.set(contentRef,{revision:rev+1,content:text});
+          return rev+1;
+        });
+        return json({content,revision});
+      }
+      return json({error:'Unknown route.'},404);
+    }catch(e){
+      if(Number.isInteger(e.status)&&e.status>=400&&e.status<500)return json({error:e.message},e.status);
+      console.error('Portfolio service unavailable. Check Firestore and Firebase configuration.',e.code||'');
+
+      return json({error:'Check the Firebase configuration and default Firestore database.'},503);
+    }
+  }
+
+// Vercel's Node handler may supply a parsed body or a raw request stream.
+export default async function portfolio(req,res){
+  try{
+    const url=new URL(req.url,'https://'+req.headers.host);
+    if(url.pathname==='/api/portfolio'&&!url.searchParams.has('route')&&typeof req.query?.route==='string')
+      url.searchParams.set('route',req.query.route);
+    const options={method:req.method,headers:req.headers};
+    if(req.method==='POST'){
+      const body=req.body;
+      if(body!==undefined)options.body=typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body);
+      else{
+        const chunks=[];
+        for await(const chunk of req)chunks.push(Buffer.from(chunk));
+        options.body=Buffer.concat(chunks);
+      }
+    }
+    const response=await handle(new Request(url,options));
+    res.statusCode=response.status;
+    for(const [key,value] of response.headers)res.setHeader(key,value);
+    res.end(Buffer.from(await response.arrayBuffer()));
+  }catch(error){
+    console.error('Portfolio request failed',error.code||error.name);
+    res.statusCode=503;
+    res.setHeader('Content-Type','application/json');
+    res.end(JSON.stringify({error:'Portfolio service unavailable. Check Vercel runtime logs.'}));
+  }
+}
