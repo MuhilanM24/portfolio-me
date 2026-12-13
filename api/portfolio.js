@@ -42,7 +42,7 @@ async function connect(){
     const credential=cert(account);
     stage='Firebase initialization failed';
     const app=getApps().find(a=>a.name==='portfolio')||initializeApp({credential,projectId},'portfolio');
-    return {db:getFirestore(app),auth:getAuth(app),config:{projectId,appId,apiKey,authDomain:projectId+'.firebaseapp.com'}};
+    return {db:getFirestore(app ,"default"),auth:getAuth(app),config:{projectId,appId,apiKey,authDomain:projectId+'.firebaseapp.com'}};
   }catch{return invalid(stage);}
 }
 let connection;
