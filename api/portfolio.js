@@ -15,20 +15,35 @@ const pin=value('ADMIN_PIN');
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const minutes=n=>60000*n;
 function fail(status,message){throw Object.assign(new Error(message),{status});}
+let reason='unknown';
+function invalid(message){reason=message;return null;}
 async function connect(){
+  const missing=['ADMIN_EMAILS','ADMIN_PIN','FIREBASE_API_KEY','FIREBASE_APP_ID','FIREBASE_SERVICE_ACCOUNT_JSON'].filter(k=>!value(k));
+  if(missing.length)return invalid('Missing '+missing.join(', '));
+  if(!/^\d{6}$/.test(pin))return invalid('ADMIN_PIN must contain six digits');
+  if(!allowed.size||allowed.size>3)return invalid('Check ADMIN_EMAILS count');
+  if(value('FIREBASE_AUTH_EMULATOR_HOST')||value('FIRESTORE_EMULATOR_HOST'))return invalid('Remove emulator settings');
   const apiKey=value('FIREBASE_API_KEY'),appId=value('FIREBASE_APP_ID');
-  if(!apiKey||!appId||!value('FIREBASE_SERVICE_ACCOUNT_JSON')||!/^\d{6}$/.test(pin)||!allowed.size||allowed.size>3)return null;
-  if(value('FIREBASE_AUTH_EMULATOR_HOST')||value('FIRESTORE_EMULATOR_HOST'))return null;
+  let stage='FIREBASE_SERVICE_ACCOUNT_JSON invalid JSON';
   try{
-    const account=JSON.parse(value('FIREBASE_SERVICE_ACCOUNT_JSON'));
-    const projectId=account.project_id;
-    if(!/^[a-z][a-z0-9-]{4,29}$/.test(projectId||''))return null;
+    let raw=value('FIREBASE_SERVICE_ACCOUNT_JSON').replace(/^FIREBASE_SERVICE_ACCOUNT_JSON\s*=\s*/,'').trim();
+    if(raw.startsWith("'")&&raw.endsWith("'"))raw=raw.slice(1,-1);
+    let account=JSON.parse(raw);
+    if(typeof account==='string') account=JSON.parse(account);
+    const projectId=account?.project_id;
+    if(!/^[a-z][a-z0-9-]{4,29}$/.test(projectId||''))return invalid('Invalid project_id');
+    if(!account.client_email||typeof account.private_key!=='string')return invalid('Missing client_email or private_key');
+    account.private_key=account.private_key.replace(/\\n/g,'\n');
+    stage='Firebase Admin SDK import failed';
     const [{initializeApp,cert,getApps},{getAuth},{getFirestore}]=await Promise.all([
       import('firebase-admin/app'),import('firebase-admin/auth'),import('firebase-admin/firestore')
     ]);
-    const app=getApps().find(a=>a.name==='portfolio')||initializeApp({credential:cert(account),projectId},'portfolio');
+    stage='Invalid service account credential or private key';
+    const credential=cert(account);
+    stage='Firebase initialization failed';
+    const app=getApps().find(a=>a.name==='portfolio')||initializeApp({credential,projectId},'portfolio');
     return {db:getFirestore(app),auth:getAuth(app),config:{projectId,appId,apiKey,authDomain:projectId+'.firebaseapp.com'}};
-  }catch(e){console.error('Check Firebase configuration or SDK installation.',e.code||e.name);return null;}
+  }catch{return invalid(stage);}
 }
 let connection;
 const routeMap=new Map([['/api/published','published'],['/login','signin'],['/admin','editor'],
@@ -72,6 +87,7 @@ async function handle(request){
         return html(renderHome(template,toData(snapshot).content,nonce));
       }
       if(!service){
+        console.error('[Admin setup]',reason);
         if(readOnly&&['signin','editor'].includes(route))return redirect('/#pair');
         return json({error:'The site owner needs to configure admin sign-in on Vercel.'},503);
       }
