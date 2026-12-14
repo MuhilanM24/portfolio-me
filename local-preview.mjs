@@ -9,9 +9,9 @@ export function preview(){
   return createServer(async(req,res)=>{
     try{
       const path=new URL(req.url,'http://localhost').pathname;
-      if(path.startsWith('/api/')||path==='/admin'||path==='/login')return await portfolio(req,res);
-      const file=path==='/'?'/index.html':path;
-      if(file!=='/index.html'&&!/^\/assets\/[a-z0-9._-]+$/i.test(file))return res.writeHead(404).end();
+      if(path.startsWith('/api/')||['/','/index.html','/admin','/login'].includes(path))return await portfolio(req,res);
+      const file=path;
+      if(!/^\/assets\/[a-z0-9._-]+$/i.test(file))return res.writeHead(404).end();
       if(!['GET','HEAD'].includes(req.method))return res.writeHead(405).end();
       const body=await readFile(new URL('./dist'+file,import.meta.url));
       res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});
