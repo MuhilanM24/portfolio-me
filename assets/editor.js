@@ -386,7 +386,7 @@ function photoControls(){
   actions.append(upload,original,file);row.append(frame,actions);
   const options=node('div','select-grid');
   options.append(dropdown(draft.theme,'position','Photo position',{right:'Right',left:'Left',hidden:'Hidden'}),
-    dropdown(draft.theme,'shape','Photo shape',{soft:'Rounded',square:'Square corners',circle:'Circle'}));
+    dropdown(draft.theme,'shape','Photo shape',{soft:'Rounded',square:'Square corners',circle:'Circle',arch:'Arch'}));
   const crop=draft.crop,rangeInputs={};
   const refreshCrop=()=>{
     frame.dataset.shape=draft.theme.shape;
