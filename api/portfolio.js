@@ -21,7 +21,7 @@ async function connect(){
   const missing=['ADMIN_EMAILS','ADMIN_PIN','FIREBASE_API_KEY','FIREBASE_APP_ID','FIREBASE_SERVICE_ACCOUNT_JSON'].filter(k=>!value(k));
   if(missing.length)return invalid('Missing '+missing.join(', '));
   if(!/^\d{6}$/.test(pin))return invalid('ADMIN_PIN must contain six digits');
-  if(!allowed.size||allowed.size>3)return invalid('Check ADMIN_EMAILS count');
+  if(!allowed.size||allowed.size>5)return invalid('Check ADMIN_EMAILS count');
   if(value('FIREBASE_AUTH_EMULATOR_HOST')||value('FIRESTORE_EMULATOR_HOST'))return invalid('Remove emulator settings');
   const apiKey=value('FIREBASE_API_KEY'),appId=value('FIREBASE_APP_ID');
   let stage='FIREBASE_SERVICE_ACCOUNT_JSON invalid JSON';
