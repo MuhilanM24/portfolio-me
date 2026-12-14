@@ -24,7 +24,7 @@ export const defaults={
 const choices={
   mode:['system','light','dark'],heading:['editorial','modern','clean'],body:['figtree','bricolage','system'],
   corners:['round','soft','square'],spacing:['roomy','compact'],motion:['full','gentle','off'],
-  shape:['soft','square','circle'],position:['right','left','hidden']
+  shape:['soft','square','circle','arch'],position:['right','left','hidden']
 };
 export function settings(data){
   const result=structuredClone(defaults);
