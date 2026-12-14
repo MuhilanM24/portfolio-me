@@ -165,10 +165,19 @@ async function handle(request){
         // One transactional read and commit covers both limits and session rotation.
         const result=await db.runTransaction(async tx=>{
           const [globalLimit,clientLimit,previous]=await tx.getAll(...refs);
+          const now=Date.now(),windowMs=minutes(3);
+          const failures=(clientLimit.data()?.failures||[]).filter(time=>time>now-windowMs);
+          if(failures.length>=5){
+            const seconds=Math.ceil((Math.min(...failures)+windowMs-now)/1000);
+            fail(429,'Too many incorrect passcodes. Try again in '+seconds+' seconds.');
+          }
           countAttempt(tx,globalLimit,100);
-          countAttempt(tx,clientLimit,10);
-          // Commit failed attempts before returning an error to the browser.
-          if(!timingSafeEqual(Buffer.from(input.code),Buffer.from(pin)))return 'incorrect';
+          // Only incorrect codes count toward the rolling per-IP limit.
+          if(!timingSafeEqual(Buffer.from(input.code),Buffer.from(pin))){
+            failures.push(now);
+            tx.set(clientLimit.ref,{failures,expires:now+windowMs});
+            return 'incorrect';
+          }
           const prior=previous?.data();
           if(prior&&prior.host===url.host&&prior.expires.toMillis()>Date.now()&&allowed.has(prior.email))return 'admin';
           if(sessionRef)tx.delete(sessionRef);
