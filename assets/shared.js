@@ -1,7 +1,7 @@
 'use strict';
 async function api(route, payload) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), route === 'pair' ? 8000 : 20000);
+  const timeout = setTimeout(() => controller.abort(), 20000);
   const opts = {
     cache:'no-store', credentials:'same-origin', signal:controller.signal,
     headers:{'X-Portfolio-Request':'1', 'Accept':'application/json'}
