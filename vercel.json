@@ -10,6 +10,14 @@
   },
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/api/portfolio?route=home"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/api/portfolio?route=home"
+    },
+    {
       "source": "/api/published",
       "destination": "/api/portfolio?route=published"
     },
@@ -60,5 +68,8 @@
         }
       ]
     }
+  ],
+  "regions": [
+    "bom1"
   ]
 }
