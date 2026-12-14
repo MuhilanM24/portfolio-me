@@ -46,7 +46,7 @@ async function connect(){
   }catch{return invalid(stage);}
 }
 let connection;
-const routeMap=new Map([['/api/published','published'],['/login','signin'],['/admin','editor'],
+const routeMap=new Map([['/','home'],['/index.html','home'],['/api/published','published'],['/login','signin'],['/admin','editor'],
   ...['config','pair','content','login','logout'].map(name=>['/api/'+name,name])]);
 const toData=snap=>snap.exists?{revision:snap.get('revision'),content:validate(JSON.parse(snap.get('content')))}:{revision:1,content:seed};
 const cookie=(token,age)=>'__Host-portfolio='+token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
@@ -77,6 +77,29 @@ async function handle(request){
     const html=text=>{headers.set('Content-Type','text/html; charset=utf-8');return new Response(request.method==='HEAD'?null:text,{headers});};
     const redirect=target=>{headers.set('Location',target);return new Response(null,{status:303,headers});};
     const readOnly=request.method==='GET'||request.method==='HEAD';
+    // Serve only one HTML document. A failed database read must never
+    // change the theme after the visitor starts reading or filling a form.
+    if(route==='home'&&readOnly){
+      let timer;
+      try{
+        const load=async()=>{
+          const service=await (connection??=connect());
+          if(!service)return seed;
+          const snapshot=await service.db.doc('portfolio/site').get();
+          return toData(snapshot).content;
+        };
+        const timeout=new Promise((_,reject)=>{
+          timer=setTimeout(()=>reject(Object.assign(new Error(),{code:'timeout'})),6000);
+        });
+        const content=await Promise.race([load(),timeout]);
+        return html(renderHome(template,content,nonce));
+      }catch(error){
+        console.error('[Homepage] Using bundled fallback',error?.code||'unavailable');
+        return html(renderHome(template,seed,nonce));
+      }finally{
+        clearTimeout(timer);
+      }
+    }
     try{
       const service=await (connection??=connect());
       const db=service?.db,contentRef=db?.doc('portfolio/site');
