@@ -50,14 +50,15 @@ const routeMap=new Map([['/','home'],['/index.html','home'],['/api/published','p
   ...['config','pair','content','login','logout'].map(name=>['/api/'+name,name])]);
 const toData=snap=>snap.exists?{revision:snap.get('revision'),content:validate(JSON.parse(snap.get('content')))}:{revision:1,content:seed};
 const cookie=(token,age)=>'__Host-portfolio='+token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
+function countAttempt(tx,snapshot,count){
+  const current=snapshot.data(),now=Date.now();
+  const active=current&&current.expires>now;
+  if(active&&current.count>=count)fail(429,'Too many attempts. Try again in five minutes.');
+  tx.set(snapshot.ref,{expires:active?current.expires:now+minutes(5),count:active?current.count+1:1});
+}
 async function limit(db,key,count){
   const ref=db.collection('portfolioAttempts').doc(digest(key));
-  await db.runTransaction(async tx=>{
-    const current=(await tx.get(ref)).data(),now=Date.now();
-    const active=current&&current.expires>now;
-    if(active&&current.count>=count)fail(429,'Too many attempts. Try again in five minutes.');
-    tx.set(ref,{expires:active?current.expires:now+minutes(5),count:active?current.count+1:1});
-  });
+  await db.runTransaction(async tx=>countAttempt(tx,await tx.get(ref),count));
 }
 async function handle(request){
     const url=new URL(request.url),route=routeMap.get(url.pathname)||
@@ -116,7 +117,8 @@ async function handle(request){
       }
       const token=request.headers.get('cookie')?.match(/(?:^|;\s*)__Host-portfolio=([a-f0-9]{64})(?:;|$)/)?.[1];
       const sessionRef=token?db.collection('portfolioSessions').doc(digest(token)):null;
-      const record=sessionRef?(await sessionRef.get()).data():null;
+      const pairing=route==='pair'&&request.method==='POST';
+      const record=sessionRef&&!pairing?(await sessionRef.get()).data():null;
       const session=record&&record.expires.toMillis()>Date.now()&&record.host===url.host?record:null;
       const admin=session&&allowed.has(session.email);
       const issue=async(email,seconds)=>{
@@ -154,11 +156,28 @@ async function handle(request){
       }
       if(route==='pair'){
         if(typeof input.code!=='string'||!/^\d{6}$/.test(input.code))fail(400,'Enter six digits.');
-        await limit(db,'all-pairing',100);
-        await limit(db,'pair:'+ (request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for')||'unknown'),10);
-        if(!timingSafeEqual(Buffer.from(input.code),Buffer.from(pin)))fail(403,'Incorrect passcode. Please try again.');
-        if(admin)return json({next:'/admin'});
-        await issue(null,600);
+        const ip=request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for')||'unknown';
+        const attempts=db.collection('portfolioAttempts');
+        const refs=[attempts.doc(digest('all-pairing')),attempts.doc(digest('pair:'+ip))];
+        if(sessionRef)refs.push(sessionRef);
+        const fresh=randomBytes(32).toString('hex');
+        const next=db.collection('portfolioSessions').doc(digest(fresh));
+        // One transactional read and commit covers both limits and session rotation.
+        const result=await db.runTransaction(async tx=>{
+          const [globalLimit,clientLimit,previous]=await tx.getAll(...refs);
+          countAttempt(tx,globalLimit,100);
+          countAttempt(tx,clientLimit,10);
+          // Commit failed attempts before returning an error to the browser.
+          if(!timingSafeEqual(Buffer.from(input.code),Buffer.from(pin)))return 'incorrect';
+          const prior=previous?.data();
+          if(prior&&prior.host===url.host&&prior.expires.toMillis()>Date.now()&&allowed.has(prior.email))return 'admin';
+          if(sessionRef)tx.delete(sessionRef);
+          tx.set(next,{email:null,host:url.host,expires:new Date(Date.now()+minutes(10))});
+          return 'login';
+        });
+        if(result==='incorrect')fail(403,'Incorrect passcode. Please try again.');
+        if(result==='admin')return json({next:'/admin'});
+        headers.set('Set-Cookie',cookie(fresh,600));
         return json({next:'/login',loginCard:card,configured:true});
       }
       if(route==='login'){
